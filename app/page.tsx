@@ -261,6 +261,7 @@ export default function Home() {
   const [shareUrl, setShareUrl] = useState("");
   const [notice, setNotice] = useState("");
   const [dndReady, setDndReady] = useState(false);
+  const [devToolsEnabled, setDevToolsEnabled] = useState(false);
 
   const readOnly = rankingSource === "share";
   const sensors = useSensors(
@@ -270,6 +271,7 @@ export default function Home() {
 
   useEffect(() => {
     setDndReady(true);
+    setDevToolsEnabled(new URLSearchParams(window.location.search).get("dev") === "1");
   }, []);
 
   useEffect(() => {
@@ -422,22 +424,8 @@ export default function Home() {
               new Date(boardData.lastUpdated)
             )}
           </strong>
+          <em>{boardData.sourceName}</em>
         </div>
-      </section>
-
-      <section className="results-note" aria-label="Last results update">
-        <span>Last results update</span>
-        <strong>
-            {new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(
-            new Date(boardData.lastResultsUpdated)
-          )}
-        </strong>
-      </section>
-
-      <section className="source-note" aria-label="Data source">
-        <span>Data source</span>
-        <strong>{boardData.sourceName}</strong>
-        {boardData.providerMessage && <em>{boardData.providerMessage}</em>}
       </section>
 
       {readOnly && (
@@ -518,6 +506,26 @@ export default function Home() {
         </div>
       </section>
 
+      {dndReady ? (
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <SortableContext items={rankedRows.map((row) => row.id)} strategy={verticalListSortingStrategy}>
+            <section className={`team-list ${readOnly ? "read-only" : ""}`} aria-label="Ranked teams">
+              {visibleRows.map((row) => {
+                const rank = rankedRows.findIndex((rankedRow) => rankedRow.id === row.id) + 1;
+                return <SortableTeamRow key={row.id} row={row} rank={rank} readOnly={readOnly} />;
+              })}
+            </section>
+          </SortableContext>
+        </DndContext>
+      ) : (
+        <section className={`team-list ${readOnly ? "read-only" : ""}`} aria-label="Ranked teams">
+          {visibleRows.map((row) => {
+            const rank = rankedRows.findIndex((rankedRow) => rankedRow.id === row.id) + 1;
+            return <StaticTeamRow key={row.id} row={row} rank={rank} readOnly={readOnly} />;
+          })}
+        </section>
+      )}
+
       <section className="third-place-table" aria-label="Live third-place table">
         <div className="section-heading">
           <strong>Live third-place table</strong>
@@ -540,74 +548,75 @@ export default function Home() {
         </div>
       </section>
 
-      {dataWarnings.length > 0 && (
-        <section className="data-warnings" aria-label="Data warnings">
-          <strong>Data warnings</strong>
-          {dataWarnings.map((warning) => (
-            <span key={`${warning.fixtureId}-${warning.message}`}>
-              {warning.fixtureId}: {warning.message}
-            </span>
-          ))}
-        </section>
-      )}
-
-      <section className="fixture-audit" aria-label="Fixture Audit">
-        <div className="section-heading">
-          <strong>Fixture Audit</strong>
-          <span>{fixtureAuditRows.filter((row) => row.validationStatus === "Warning").length} warnings</span>
-        </div>
-        <div className="fixture-audit-grid" role="table">
-          <div className="fixture-audit-header" role="row">
-            <span>Team</span>
-            <span>Played</span>
-            <span>Completed opponents</span>
-            <span>Next fixture</span>
-            <span>Status</span>
+      {devToolsEnabled && (
+        <section className="developer-tools" aria-label="Developer tools">
+          <div className="section-heading">
+            <strong>Developer tools</strong>
+            <span>{fixtureAuditRows.filter((row) => row.validationStatus === "Warning").length} fixture warnings</span>
           </div>
-          {fixtureAuditRows.map((row) => (
-            <div key={row.teamId} className={row.validationStatus === "OK" ? "ok" : "warning"} role="row">
-              <span>
-                <strong>
-                  <span className={`inline-flag ${row.teamFlagIsEmoji ? "emoji" : "fallback"}`}>{row.teamFlag}</span>
-                  {row.teamName}
-                </strong>
-                <em>Group {row.group}</em>
-              </span>
-              <span>{row.playedMatches}</span>
-              <span>{row.completedOpponents.join(", ") || "None"}</span>
-              <span>
-                {row.nextOpponent ?? "None"}
-                {row.nextFixtureKickoff && (
-                  <em>
-                    {new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(
-                      new Date(row.nextFixtureKickoff)
-                    )}
-                  </em>
-                )}
-              </span>
-              <span>{row.validationStatus === "OK" ? "OK" : row.warnings.join("; ")}</span>
-            </div>
-          ))}
-        </div>
-      </section>
 
-      {dndReady ? (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={rankedRows.map((row) => row.id)} strategy={verticalListSortingStrategy}>
-            <section className={`team-list ${readOnly ? "read-only" : ""}`} aria-label="Ranked teams">
-              {visibleRows.map((row) => {
-                const rank = rankedRows.findIndex((rankedRow) => rankedRow.id === row.id) + 1;
-                return <SortableTeamRow key={row.id} row={row} rank={rank} readOnly={readOnly} />;
-              })}
+          <section className="source-note" aria-label="Data source">
+            <span>Data source</span>
+            <strong>{boardData.sourceName}</strong>
+            <em>
+              Last results update:{" "}
+              {new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(
+                new Date(boardData.lastResultsUpdated)
+              )}
+            </em>
+            {boardData.providerMessage && <em>{boardData.providerMessage}</em>}
+          </section>
+
+          {dataWarnings.length > 0 && (
+            <section className="data-warnings" aria-label="Data warnings">
+              <strong>Data warnings</strong>
+              {dataWarnings.map((warning) => (
+                <span key={`${warning.fixtureId}-${warning.message}`}>
+                  {warning.fixtureId}: {warning.message}
+                </span>
+              ))}
             </section>
-          </SortableContext>
-        </DndContext>
-      ) : (
-        <section className={`team-list ${readOnly ? "read-only" : ""}`} aria-label="Ranked teams">
-          {visibleRows.map((row) => {
-            const rank = rankedRows.findIndex((rankedRow) => rankedRow.id === row.id) + 1;
-            return <StaticTeamRow key={row.id} row={row} rank={rank} readOnly={readOnly} />;
-          })}
+          )}
+
+          <section className="fixture-audit" aria-label="Fixture Audit">
+            <div className="section-heading">
+              <strong>Fixture Audit</strong>
+              <span>{fixtureAuditRows.filter((row) => row.validationStatus === "Warning").length} warnings</span>
+            </div>
+            <div className="fixture-audit-grid" role="table">
+              <div className="fixture-audit-header" role="row">
+                <span>Team</span>
+                <span>Played</span>
+                <span>Completed opponents</span>
+                <span>Next fixture</span>
+                <span>Status</span>
+              </div>
+              {fixtureAuditRows.map((row) => (
+                <div key={row.teamId} className={row.validationStatus === "OK" ? "ok" : "warning"} role="row">
+                  <span>
+                    <strong>
+                      <span className={`inline-flag ${row.teamFlagIsEmoji ? "emoji" : "fallback"}`}>{row.teamFlag}</span>
+                      {row.teamName}
+                    </strong>
+                    <em>Group {row.group}</em>
+                  </span>
+                  <span>{row.playedMatches}</span>
+                  <span>{row.completedOpponents.join(", ") || "None"}</span>
+                  <span>
+                    {row.nextOpponent ?? "None"}
+                    {row.nextFixtureKickoff && (
+                      <em>
+                        {new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(
+                          new Date(row.nextFixtureKickoff)
+                        )}
+                      </em>
+                    )}
+                  </span>
+                  <span>{row.validationStatus === "OK" ? "OK" : row.warnings.join("; ")}</span>
+                </div>
+              ))}
+            </div>
+          </section>
         </section>
       )}
     </main>

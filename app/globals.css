@@ -45,14 +45,14 @@ button:disabled {
 .page-shell {
   width: min(1180px, calc(100% - 20px));
   margin: 0 auto;
-  padding: 18px 0 44px;
+  padding: 10px 0 36px;
 }
 
 .intro {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
-  padding: 8px 0 16px;
+  gap: 10px;
+  padding: 4px 0 8px;
 }
 
 .eyebrow {
@@ -67,14 +67,14 @@ button:disabled {
 h1 {
   max-width: 820px;
   margin: 0;
-  font-size: clamp(2rem, 8vw, 4.8rem);
-  line-height: 0.94;
+  font-size: clamp(1.8rem, 6vw, 3.6rem);
+  line-height: 0.98;
   letter-spacing: 0;
 }
 
 .subhead {
   max-width: 720px;
-  margin: 14px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 1rem;
   line-height: 1.5;
@@ -84,7 +84,7 @@ h1 {
   align-self: end;
   display: inline-grid;
   gap: 4px;
-  padding: 12px 14px;
+  padding: 9px 11px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
@@ -101,6 +101,13 @@ h1 {
 
 .updated strong {
   white-space: nowrap;
+}
+
+.updated em {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-style: normal;
+  font-weight: 800;
 }
 
 .results-note {
@@ -200,8 +207,8 @@ h1 {
   z-index: 3;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 10px;
-  padding: 10px 0;
+  gap: 8px;
+  padding: 8px 0;
   background: rgba(245, 247, 244, 0.95);
   backdrop-filter: blur(10px);
 }
@@ -246,7 +253,7 @@ h1 {
 }
 
 .actions {
-  margin: 4px 0 10px;
+  margin: 2px 0 8px;
 }
 
 .share-output {
@@ -278,13 +285,13 @@ h1 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
-  margin: 8px 0 14px;
+  margin: 6px 0 8px;
 }
 
 .board-summary div {
   display: grid;
   gap: 2px;
-  padding: 11px;
+  padding: 9px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
@@ -319,7 +326,7 @@ h1 {
 .third-place-table {
   display: grid;
   gap: 8px;
-  margin: 0 0 14px;
+  margin: 14px 0;
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -405,6 +412,12 @@ h1 {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
+}
+
+.developer-tools {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
 }
 
 .fixture-audit-grid {
@@ -660,13 +673,13 @@ h1 {
 @media (min-width: 760px) {
   .page-shell {
     width: min(1180px, calc(100% - 48px));
-    padding-top: 34px;
+    padding-top: 22px;
   }
 
   .intro {
     grid-template-columns: 1fr auto;
     align-items: end;
-    padding-bottom: 22px;
+    padding-bottom: 12px;
   }
 
   .share-banner {
